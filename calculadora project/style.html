@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora</title>
+   <style>
+   * 
+       {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-color: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+        font-family: 'Segue UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .calculadora {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        width: 320px;
+        overflow: hidden;
+    }
+    .tela {
+        background: #333;
+        color: #fff;
+        font-size: 2.5rem;
+        padding: 20px;
+        text-align: right;
+        min-height: 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        word-wrap: break-word;
+        word-break: break-all;
+    }
+    .operaçao-anterior {
+        font-size: 1em;
+        opacity: 0.7;
+        min-height: 30px;
+    }
+    .entrada-atual {
+        font-size: 2.5em;
+        font-weight: bold;
+    }
+    .botoes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        padding: 20px;
+        background: #f5f5f5;
+    }
+    button {
+        padding: 20px;
+        font-size: 1.5rem;
+        border: none;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        font-weight: bold;
+        background: #e0e0e0;
+        color: #333;
+    }
+    button:hover {
+        background: #d0d0d0;
+        transform: translateY(-2px);
+        box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    button:active {
+        transform: translateY(0);
+    }
+    .oporador {
+        background: #667eea;
+        color: white;
+    }
+    .oporador:hover {
+        background: #5568d3;
+    }
+    .igual {
+        background: #48bb78;
+        color: white;
+        grid-column: span 2;
+    }
+    .igual:hover {
+        background: #38a169;
+    }
+    .limpar {
+        background: #f56565;
+        color: white;
+        grid-column: span 2;
+    }
+    .limpar:hover {
+        background: #e53e3e;
+    }
+    .delete {
+        background: #ed8936;
+        color: white;
+    }
+    .delete:hover {
+        background:#dd6b20;
+    }
+    .zero {
+        grid-column: span 2;
+    }
+   </style> 
+</body>
+</html>
+   <div class="calculadora">
+        <div class="tela">
+            <div class="operaçao-anterior" id="operaçao-anterior"></div>
+            <div class="entrada-atual" id="entrada-atual"></div>
+        </div>
+        <div class="botoes">
+            <button class="limpar"onclick="limpar()">C</button>
+            <button class="delete" onclick="deletar()">DEL</button>
+            <button class="oporador" data-oporador="/">/</button>
+            <button class="oporador" onclick="selecionarOperador(this)" data-oporador="*">*</button>
+            <button onclick="adicionarNumero('7')">7</button>
+            <button onclick="adicionarNumero('8')">8</button>
+            <button onclick="adicionarNumero('9')">9</button>
+            <button class="oporador" onclick="selecionarOperador(this)" data-oporador="-">-</button>
+            <button onclick="adicionarNumero('4')">4</button>
+            <button onclick="adicionarNumero('5')">5</button>
+            <button onclick="adicionarNumero('6')">6</button>
+            <button class="oporador" onclick="selecionarOperador(this)" data-oporador="+">+</button>
+            <button onclick="adicionarNumero('1')">1</button>
+            <button onclick="adicionarNumero('2')">2</button>
+            <button onclick="adicionarNumero('3')">3</button>
+            <button class="igual"onclick="calcular()">=</button>
+            <button class="zero" onclick="adicionarNumero('0')">0</button>
+            <button onclik="adicionarNumero('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let entradaAtual = '0';
+        let operacaoAnterior = '';
+        let operador = null;
+
+        const telaEntrada=document.getElementById('entrada-atual');
+        const telaOperacaoAnterior=document.getElementById('operaçao-anterior');
+
+        function adicionarNumero(numero) {
+            if(numero === '.' && entradaAtual.includes('.')) {
+                return;
+            }
+            if (entradaAtual === '0' && numero !== '.') {
+                entradaAtual = numero;
+            } else {
+                entradaAtual += numero;
+            }
+            atualizarTela();
+        }
+        function selecionarOperador(op) {
+            if (entradaAtual === '') return;
+            if (operacaoAnterior !== '') {
+                calcular();
+            }else {
+                operacaoAnterior = entradaAtual;
+            }
+            operador = op;
+            entradaAtual = '';
+            atualizarTela();
+        }
+        function calcular() {
+            let resultado;
+            const anterior = parseFloat(operacaoAnterior);
+            const atual = parseFloat(entradaAtual);
+            if (isNaN(anterior) || isNaN(atual)) return;
+            switch (operador.dataset.oporador) {
+                case '+':
+                    resultado = anterior + atual;
+                    break;
+                case '-':
+                    resultado = anterior - atual;
+                    break;
+                case '*':
+                    resultado = anterior * atual;
+                    break;
+                case '/':
+                    resultado = anterior / atual;
+                    break;
+                default:
+                    return;
+            }
+            entradaAtual = resultado.toString();
+            operador = null;
+            operacaoAnterior = '';
+            atualizarTela();
+        }
+        function limpar() {
+            entradaAtual = '0';
+            operacaoAnterior = '';
+            operador = null;
+            atualizarTela();
+        }
+        function deletar() {
+            entradaAtual = entradaAtual.slice(0, -1);
+            if (entradaAtual === '') {
+                entradaAtual = '0';
+            }
+            atualizarTela();
+        }
+        function atualizarTela() {
+            telaEntrada.textContent = entradaAtual;
+            if (operacaoAnterior !== '') {
+                telaOperacaoAnterior.textContent = `${operacaoAnterior} ${operador ? operador.dataset.oporador : ''}`;
+            } else {
+                telaOperacaoAnterior.textContent = '';
+            }
+        }
+        atualizarTela();
+
+        doument.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '9') adicionarNumero(e.key);
+        if (e.key === '.') adicionarNumero('.');
+        if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+        
+            
+            }
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>

@@ -1,0 +1,19 @@
+.card {
+    background: rgba(120,180,200,0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+
+}
+.card{
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px  rgba(0,0,0,0.15);
+}
+.card{
+    background: rgba(120,180,200,0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px  rgba(0,0,0,0.15);
+}

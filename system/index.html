@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipFy — Clipes com IA a partir de lives, sem limites</title>
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#11141d; --card:#161a26; --line:#232839;
+  --accent:#7c5cff; --accent2:#00e0a4; --text:#eef1f8; --muted:#9aa3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Inter,system-ui,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:50;backdrop-filter:blur(12px);background:rgba(11,13,18,.75);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:28px;font-size:.92rem;color:var(--muted)}
+.nav-links a:hover{color:var(--text)}
+.btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;border:none;transition:.2s}
+.btn-primary{background:linear-gradient(90deg,var(--accent),#5a8bff);color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(124,92,255,.5)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent)}
+/* HERO */
+.hero{padding:150px 0 90px;text-align:center;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 50% 0%,rgba(124,92,255,.18),transparent 70%);pointer-events:none}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--accent2);color:var(--accent2);font-size:.8rem;font-weight:700;margin-bottom:22px;letter-spacing:.5px}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.15;font-weight:800}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.1rem;max-width:600px;margin:20px auto 34px}
+/* UPLOAD BOX */
+.drop{margin:0 auto;max-width:640px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:44px 28px;text-align:center;transition:.2s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);background:#1a1f2e}
+.drop .icon{font-size:2.4rem;margin-bottom:12px}
+.drop p{color:var(--muted);font-size:.92rem;margin-top:8px}
+.paste{display:flex;gap:10px;margin:18px auto 0;max-width:640px}
+.paste input{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--text);font-size:.9rem;outline:none}
+.paste input:focus{border-color:var(--accent)}
+/* PROGRESS / CLIPS */
+.progress{display:none;margin:26px auto 0;max-width:640px;text-align:left}
+.progress .bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.progress small{color:var(--muted);display:block;margin-top:8px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-top:40px}
+.clip{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.clip .thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1d2233,#141824);display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative}
+.clip .thumb .dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);padding:2px 8px;border-radius:6px;font-size:.75rem}
+.clip .body{padding:14px}
+.clip h4{font-size:.95rem;margin-bottom:6px}
+.clip .meta{font-size:.78rem;color:var(--muted);display:flex;gap:10px;margin-bottom:12px}
+.clip .actions{display:flex;gap:8px}
+.clip .actions .btn{flex:1;padding:9px 0;font-size:.82rem}
+/* SECTIONS */
+section{padding:90px 0}
+h2.sec{font-size:2rem;text-align:center;margin-bottom:14px}
+p.sec-sub{text-align:center;color:var(--muted);max-width:520px;margin:0 auto 50px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+.card .em{font-size:1.8rem;margin-bottom:14px}
+.card h3{font-size:1.05rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.9rem;line-height:1.55}
+/* PRICING */
+.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 30px;display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--accent);position:relative;transform:scale(1.03);box-shadow:0 20px 60px rgba(124,92,255,.25)}
+.plan.hot::before{content:"MAIS POPULAR";position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--accent),var(--accent2));font-size:.68rem;font-weight:800;padding:5px 14px;border-radius:99px}
+.plan h3{font-size:1.1rem}
+.plan .price{font-size:2.4rem;font-weight:800;margin:12px 0 4px}
+.plan .price small{font-size:.85rem;color:var(--muted);font-weight:500}
+.plan ul{list-style:none;margin:22px 0 28px;flex:1}
+.plan li{font-size:.9rem;color:var(--muted);padding:7px 0 7px 26px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--accent2);font-weight:800}
+.plan li strong{color:var(--text)}
+/* FAQ */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:18px 22px}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::before{content:"+";color:var(--accent);margin-right:10px;font-weight:800}
+details p{color:var(--muted);font-size:.9rem;margin-top:10px;line-height:1.6}
+footer{border-top:1px solid var(--line);padding:36px 0;text-align:center;color:var(--muted);font-size:.85rem}
+@media(max-width:700px){.nav-links{display:none}}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<nav><div class="container nav-inner">
+  <div class="logo">ClipFy ⚡</div>
+  <div class="nav-links">
+    <a href="#como">Como funciona</a><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#faq">FAQ</a>
+  </div>
+  <a href="#comecar" class="btn btn-primary">Começar grátis</a>
+</div></nav>
+
+<header class="hero"><div class="container" id="comecar">
+  <div class="badge">💜 SEM MARCA D'ÁGUA · DOWNLOADS ILIMITADOS</div>
+  <h1>Transforme suas <span>grandes lives</span><br>em clipes virais com IA</h1>
+  <p>Cole o link da live ou faça upload. A IA detecta os melhores momentos, corta, legenda e entrega pronto para TikTok, Reels e Shorts.</p>
+
+  <div class="drop" id="drop">
+    <div class="icon">🎬</div>
+    <strong>Arraste sua live aqui</strong>
+    <p>MP4, MKV, MOV até 12 horas · ou cole o link abaixo</p>
+  </div>
+  <div class="paste">
+    <input id="url" type="text" placeholder="https://twitch.tv/videos/… ou https://youtube.com/watch?v=…">
+    <button class="btn btn-primary" onclick="startProcess()">Gerar clipes</button>
+  </div>
+
+  <div class="progress" id="prog">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <small id="progTxt">Analisando áudio e identificando momentos…</small>
+  </div>
+  <div class="clips" id="clips"></div>
+</div></header>
+
+<section id="como"><div class="container">
+  <h2 class="sec">Como funciona</h2>
+  <p class="sec-sub">Da live completa ao clipe pronto em minutos, sem editar nada manualmente.</p>
+  <div class="cards">
+    <div class="card"><div class="em">1️⃣</div><h3>Envie ou cole o link</h3><p>Arraste o arquivo da live ou cole o link do YouTube, Twitch ou Kick. Suporta lives de até 12 horas.</p></div>
+    <div class="card"><div class="em">2️⃣</div><h3>A IA encontra os highlights</h3><p>O modelo analisa áudio, chat e emoção para localizar os momentos com maior potencial viral.</p></div>
+    <div class="card"><div class="em">3️⃣</div><h3>Baixe sem limites</h3><p>Clipes com legenda automática, corte vertical 9:16 e exportação ilimitada em até 4K.</p></div>
+  </div>
+</div></section>
+
+<section id="recursos" style="background:var(--bg2)"><div class="container">
+  <h2 class="sec">Recursos</h2>
+  <p class="sec-sub">Tudo que um criador precisa para extrair o máximo de cada live.</p>
+  <div class="cards">
+    <div class="card"><div class="em">⚡</div><h3>Detecção de virais</h3><p>Score de viralidade em cada corte para você priorizar o que postar primeiro.</p></div>
+    <div class="card"><div class="em">📝</div><h3>Legenda automática</h3><p>Legendas animadas em pt-BR e 30+ idiomas, com destaque de palavras.</p></div>
+    <div class="card"><div class="em">📱</div><h3>Corte vertical 9:16</h3><p>Auto-enquadramento no rosto e no foco da ação para Reels, TikTok e Shorts.</p></div>
+    <div class="card"><div class="em">⬇️</div><h3>Download ilimitado</h3><p>Sem marca d'água, sem limite de clipes, exporte em 1080p ou 4K.</p></div>
+  </div>
+</div></section>
+
+<section id="planos"><div class="container">
+  <h2 class="sec">Planos</h2>
+  <p class="sec-sub">Comece grátis. Faça upgrade quando quiser créditos sem fim.</p>
+  <div class="pricing">
+    <div class="plan">
+      <h3>Grátis</h3><div class="price">R$0<small>/mês</small></div>
+      <ul><li><strong>60 min/mês</strong> de lives</li><li>Clipes em 720p</li><li>Legenda automática</li><li>Downloads ilimitados</li></ul>
+      <button class="btn btn-ghost">Começar grátis</button>
+    </div>
+    <div class="plan hot">
+      <h3>Infinito</h3><div class="price">R$47<small>/mês</small></div>
+      <ul><li><strong>Créditos infinitos</strong> 🚀</li><li>Lives de <strong>qualquer duração</strong></li><li>Exportação 4K sem marca d'água</li><li>Fila prioritária + API</li><li>Clipes automáticos ao vivo</li></ul>
+      <button class="btn btn-primary">Assinar o Infinito</button>
+    </div>
+    <div class="plan">
+      <h3>Criador</h3><div class="price">R$19<small>/mês</small></div>
+      <ul><li>600 min/mês de lives</li><li>Exportação 1080p</li><li>Sem marca d'água</li><li>Downloads ilimitados</li></ul>
+      <button class="btn btn-ghost">Assinar</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="container" style="max-width:760px">
+  <h2 class="sec">Perguntas frequentes</h2>
+  <details><summary>Posso baixar os clipes quantas vezes quiser?</summary><p>Sim. Todos os planos, incluindo o grátis, permitem downloads ilimitados dos clipes gerados, sem expiração.</p></details>
+  <details><summary>O que significa "créditos infinitos"?</summary><p>No plano Infinito, não há limite de minutos processados por mês. Você pode enviar quantas lives quiser, de qualquer duração.</p></details>
+  <details><summary>Funciona com Twitch, YouTube e Kick?</summary><p>Sim, basta colar o link da live gravada (VOD) ou fazer upload do arquivo em MP4, MKV ou MOV.</p></details>
+  <details><summary>Os clipes têm marca d'água?</summary><p>Apenas no plano Grátis. A partir do plano Criador, todos os clipes saem sem marca d'água.</p></details>
+</div></section>
+
+<footer><div class="container">ClipFy ⚡ — feito para criadores · © 2026 · contato@clipfy.app</div></footer>
+
+<script>
+const drop=document.getElementById('drop'),fill=document.getElementById('fill'),
+prog=document.getElementById('prog'),progTxt=document.getElementById('progTxt'),
+clipsBox=document.getElementById('clips');
+const moments=[["PENTAKILL INSANO no final do game!","🔥","1:24",97],["Reação quando caiu o doação de R$500","😱","0:58",94],["A virada IMPOSSÍVEL da partida","⚡","2:11",91],["Gargalhada com o chat por 1 minuto","💀","0:47",88]];
+let step=0,steps=["Analisando áudio e identificando momentos…","Detectando highlights e emoções…","Cortando e aplicando legendas…","Gerando previews dos clipes…"];
+function startProcess(){
+  prog.style.display='block';clipsBox.innerHTML='';step=0;fill.style.width='5%';
+  const t=setInterval(()=>{step++;
+    if(step<steps.length){fill.style.width=(step/steps.length*100)+'%';progTxt.textContent=steps[step];}
+    else{clearInterval(t);fill.style.width='100%';progTxt.textContent='✅ 4 clipes gerados!';
+      moments.forEach((m,i)=>setTimeout(()=>addClip(m),i*180));}}
+  ,1100);}
+function addClip([title,emo,dur,score]){
+  const el=document.createElement('div');el.className='clip';
+  el.innerHTML=`<div class="thumb">${emo}<span class="dur">${dur}</span></div>
+  <div class="body"><h4>${title}</h4>
+  <div class="meta"><span>🔥 Score ${score}</span><span>9:16</span><span>1080p</span></div>
+  <div class="actions"><button class="btn btn-primary">⬇ Baixar</button><button class="btn btn-ghost">Editar</button></div></div>`;
+  el.querySelector('.btn-primary').onclick=()=>alert('Download iniciado (demo)!');
+  clipsBox.appendChild(el);}
+drop.onclick=()=>startProcess();
+['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();
+  drop.classList.toggle('over',e==='dragover');if(e==='drop')startProcess();}));
+document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter')startProcess();});
+</script>
+</body>
+</html>

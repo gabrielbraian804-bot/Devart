@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<!-- PASSO 1: o "esqueleto". Diz ao navegador que é HTML5 -->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Faz a página se ajustar ao tamanho da tela do celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar</title>
+
+  <style>
+    /* ============ PASSO 2: regras globais ============ */
+    /* box-sizing: border-box -> padding e borda entram na largura do elemento,
+       assim "width: 100%" nunca estoura o container */
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;                 /* tira a margem padrão do navegador */
+      min-height: 100vh;         /* ocupa 100% da altura da tela */
+      font-family: system-ui, Arial, sans-serif;
+      /* ============ PASSO 3: imagem de fundo ============
+         Coloque sua imagem na mesma pasta com o nome "raposa.jpg".
+         O gradiente depois da vírgula é o "plano B" caso a imagem não exista. */
+      background: url("raposa.jpg") center / cover no-repeat fixed,
+                  linear-gradient(135deg, #8fcfa0, #bac1c3);
+      /* center = centraliza | cover = preenche a tela toda | fixed = não rola */
+
+      /* ============ PASSO 4: posicionar o cartão ============
+         Flexbox: display:flex + align-items/justify-content.
+         Na imagem original o cartão fica à esquerda, então usamos flex-start. */
+      display: flex;
+      align-items: center;           /* centraliza na vertical */
+      justify-content: flex-start;   /* encosta à esquerda (use "center" para centralizar) */
+      padding: 2rem;
+    }
+
+    /* ============ PASSO 5: o cartão "vidro fosco" ============ */
+    .card {
+      width: 100%;
+      max-width: 420px;                    /* nunca passa de 420px */
+      padding: 1.5rem 1.5rem 1.75rem;
+      background: rgba(227, 219, 219, 0.55); /* cor azulada com 55% de opacidade */
+      backdrop-filter: blur(8px);          /* borra o que está ATRÁS do cartão (efeito vidro) */
+      -webkit-backdrop-filter: blur(8px);  /* versão para Safari */
+      border: 1px solid rgba(222, 214, 214, 0.35);
+      text-align: center;
+    }
+
+    h1 { margin: 0 0 1rem; font-size: 1.4rem; color: #111; }
+
+    .sub { color: #fff; font-size: 1.15rem; margin: 0 0 .6rem; }
+    .ou  { color: #fff; font-size: .85rem; margin: .5rem 0 1rem; }
+
+    /* ============ PASSO 6: botão do VK (azul) ============ */
+    .btn-social {
+      display: inline-block;
+      background: #0077ff;
+      color: #fff;
+      font-size: .7rem;
+      padding: .3rem 1.4rem;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ============ PASSO 7: formulário ============ */
+    form { text-align: left; }   /* o cartão está centralizado; o form volta à esquerda */
+
+    label {
+      display: block;            /* o texto fica em cima do campo */
+      margin: .9rem 0 .35rem;
+      color: #111;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;               /* ocupa toda a largura do cartão */
+      height: 2.4rem;
+      padding: 0 .6rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 1rem;
+    }
+
+    /* :focus = quando o campo está selecionado. Importante para acessibilidade! */
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid #1b5e8a;
+      outline-offset: 2px;
+    }
+
+    .lembrar {
+      display: flex;             /* checkbox e texto lado a lado */
+      align-items: center;
+      gap: .4rem;                /* espaço entre eles */
+      margin: .6rem 0 1.2rem;
+      font-size: .8rem;
+      color: #222;
+    }
+
+    /* ============ PASSO 8: botões principais ============ */
+    .acoes { text-align: center; }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      background: rgba(89, 110, 228, 0.9);
+      color: #123;
+      border-radius: 10px;
+      transition: background .2s;     /* suaviza a troca de cor no hover */
+    }
+    .btn:hover { background: #d9f0f6; } /* hover = mouse em cima */
+
+    .btn-entrar { width: 140px; padding: .6rem; font-size: 1rem; }
+    .btn-registro { padding: .35rem 1.2rem; font-size: .8rem; border-radius: 4px; margin-top: .4rem; }
+
+    .esqueci {
+      display: block;
+      margin-top: .8rem;
+      font-size: .8rem;
+      color: #123;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- PASSO 9: a estrutura (HTML). Cada parte usa as classes criadas acima -->
+  <main class="card">
+    <h1>Entrar</h1>
+
+    <p class="sub">Pelas redes sociais</p>
+    <button type="button" class="btn-social">Entrar com VK ID</button>
+    <p class="ou">- ou -</p>
+
+    <!-- <form> agrupa os campos. "id" do input deve ser igual ao "for" do label:
+         assim, clicar no texto "Usuário" já seleciona o campo. -->
+    <form id="formLogin">
+      <label for="usuario">Usuário</label>
+      <input type="text" id="usuario" name="usuario" autocomplete="username" required>
+
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+
+      <label class="lembrar">
+        <input type="checkbox" name="lembrar"> Lembrar de mim
+      </label>
+
+      <div class="acoes">
+        <button type="submit" class="btn btn-entrar">Entrar</button>
+        <a href="#" class="esqueci">Esqueceu a senha?</a>
+        <button type="button" class="btn btn-registro">Cadastrar-se</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- PASSO 10: JavaScript. Sem ele a página só é "bonita"; com ele ela reage. -->
+  <script>
+    const form = document.getElementById("formLogin");
+
+    form.addEventListener("submit", (evento) => {
+      evento.preventDefault();  // impede o navegador de recarregar a página
+
+      const usuario = form.usuario.value.trim(); // .trim() remove espaços das pontas
+      const senha   = form.senha.value;
+
+      // Aqui você enviaria os dados ao servidor (com fetch). Por ora, só testamos.
+      console.log("Tentativa de login:", usuario);
+      alert("Olá, " + usuario + "! (Aqui você conectaria ao seu servidor)");
+    });
+  </script>
+</body>
+</html>
+
+    ]
